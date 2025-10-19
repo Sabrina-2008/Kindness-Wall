@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kindness Wall - Jamboard Style</title>
+    <style>
+        :root {
+            --red: #FF6B6B;
+            --blue: #4ECDC4;
+            --purple: #9B59B6;
+            --lime-green: #A3E635;
+            --pink: #FF9FF3;
+            --light-bg: #F7F9FC;
+            --dark-text: #2C3E50;
+            --shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--light-bg) 0%, #E8F4F8 100%);
+            color: var(--dark-text);
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 80px;
+            background: white;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0;
+            z-index: 100;
+        }
+
+        .tool-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            border: none;
+            background: white;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .tool-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .tool-btn.active {
+            background: var(--pink);
+            color: white;
+        }
+
+        .tool-icon {
+            font-size: 1.5rem;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        header {
+            padding: 15px 30px;
+            background: white;
+            box-shadow: var(--shadow);
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 2rem;
+            background: linear-gradient(45deg, var(--red), var(--pink), var(--purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-block;
+        }
+
+        .wall-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+        }
+
+        .btn-primary {
+            background-color: var(--pink);
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: var(--blue);
+            color: white;
+        }
+
+        /* Wall Container */
+        .wall-container {
+            flex: 1;
+            background-color: #f0f0f0;
+            position: relative;
+            overflow: auto;
+            padding: 20px;
+        }
+
+        .wall-content {
+            width: 2000px;
+            height: 1500px;
+            background-color: white;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            position: relative;
+            background-image: radial-gradient(circle, #e0e0e0 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Sticky Note Styles */
+        .sticky-note {
+            position: absolute;
+            width: 200px;
+            min-height: 180px;
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            cursor: move;
+            transition: transform 0.2s, box-shadow 0.2s;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .sticky-note:hover {
+            transform: rotate(1deg);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+            z-index: 2;
+        }
+
+        .note-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .note-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .note-action {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+
+        .note-action:hover {
+            opacity: 1;
+        }
+
+        .note-content {
+            min-height: 100px;
+            outline: none;
+            overflow-y: auto;
+            max-height: 120px;
+        }
+
+        .note-footer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: rgba(0,0,0,0.6);
+        }
+
+        .color-picker {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .color-option {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.2s;
+        }
+
+        .color-option:hover, .color-option.active {
+            transform: scale(1.2);
+            border-color: white;
+            box-shadow: 0 0 5px rgba(0,0,0,0.3);
+        }
+
+        .note-red { background-color: var(--red); }
+        .note-blue { background-color: var(--blue); }
+        .note-purple { background-color: var(--purple); }
+        .note-lime { background-color: var(--lime-green); }
+        .note-pink { background-color: var(--pink); }
+
+        /* Drawing Canvas */
+        #drawingCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            cursor: crosshair;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .modal h2 {
+            margin-bottom: 20px;
+            color: var(--purple);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #E0E6ED;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: var(--blue);
+            outline: none;
+        }
+
+        /* Zoom Controls */
+        .zoom-controls {
+            position: fixed;
+            bottom: 20px;
+            right: 100px;
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+
+        .zoom-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            border: none;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar with tools -->
+        <div class="sidebar">
+            <div class="tool-btn active" id="selectTool" title="Select and Move">
+                <span class="tool-icon">↔</span>
+            </div>
+            <div class="tool-btn" id="penTool" title="Draw">
+                <span class="tool-icon">✏️</span>
+            </div>
+            <div class="tool-btn" id="stickyTool" title="Add Sticky Note">
+                <span class="tool-icon">📝</span>
+            </div>
+            <div class="tool-btn" id="eraserTool" title="Eraser">
+                <span class="tool-icon">🧽</span>
+            </div>
+            <div class="tool-btn" id="clearTool" title="Clear All">
+                <span class="tool-icon">🗑️</span>
+            </div>
+        </div>
+
+        <!-- Main content area -->
+        <div class="main-content">
+            <header>
+                <h1>Kindness Wall</h1>
+                <div class="wall-actions">
+                    <button class="btn btn-primary" id="createWallBtn">Create a Wall</button>
+                    <button class="btn btn-secondary" id="joinWallBtn">Join a Wall</button>
+                    <button class="btn" id="shareWallBtn">Share</button>
+                </div>
+            </header>
+
+            <!-- Wall container with canvas and notes -->
+            <div class="wall-container">
+                <div class="wall-content" id="wallContent">
+                    <canvas id="drawingCanvas" width="2000" height="1500"></canvas>
+                    <!-- Sticky notes will be added here dynamically -->
+                </div>
+            </div>
+
+            <!-- Zoom controls -->
+            <div class="zoom-controls">
+                <button class="zoom-btn" id="zoomIn">+</button>
+                <button class="zoom-btn" id="zoomOut">-</button>
+                <button class="zoom-btn" id="resetZoom">⟳</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Wall Modal -->
+    <div class="modal" id="createModal">
+        <div class="modal-content">
+            <h2>Create Your Kindness Wall</h2>
+            <div class="form-group">
+                <label for="wallName">Wall Name</label>
+                <input type="text" id="wallName" class="form-control" placeholder="e.g., Team Encouragement, Birthday Wishes">
+            </div>
+            <div class="form-group">
+                <label for="userName">Your Name</label>
+                <input type="text" id="userName" class="form-control" placeholder="How would you like to be known?">
+            </div>
+            <button class="btn btn-primary" id="createWallConfirm">Create Wall</button>
+        </div>
+    </div>
+
+    <!-- Join Wall Modal -->
+    <div class="modal" id="joinModal">
+        <div class="modal-content">
+            <h2>Join a Kindness Wall</h2>
+            <div class="form-group">
+                <label for="wallCode">Wall Code</label>
+                <input type="text" id="wallCode" class="form-control" placeholder="Enter the wall code">
+            </div>
+            <div class="form-group">
+                <label for="joinUserName">Your Name</label>
+                <input type="text" id="joinUserName" class="form-control" placeholder="How would you like to be known?">
+            </div>
+            <button class="btn btn-secondary" id="joinWallConfirm">Join Wall</button>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const createWallBtn = document.getElementById('createWallBtn');
+        const joinWallBtn = document.getElementById('joinWallBtn');
+        const createModal = document.getElementById('createModal');
+        const joinModal = document.getElementById('joinModal');
+        const createWallConfirm = document.getElementById('createWallConfirm');
+        const joinWallConfirm = document.getElementById('joinWallConfirm');
+        const wallContent = document.getElementById('wallContent');
+        const shareWallBtn = document.getElementById('shareWallBtn');
+        const drawingCanvas = document.getElementById('drawingCanvas');
+        const zoomInBtn = document.getElementById('zoomIn');
+        const zoomOutBtn = document.getElementById('zoomOut');
+        const resetZoomBtn = document.getElementById('resetZoom');
+
+        // Tool buttons
+        const selectTool = document.getElementById('selectTool');
+        const penTool = document.getElementById('penTool');
+        const stickyTool = document.getElementById('stickyTool');
+        const eraserTool = document.getElementById('eraserTool');
+        const clearTool = document.getElementById('clearTool');
+
+        // State variables
+        let currentWallId = null;
+        let currentUserName = '';
+        let notes = [];
+        let noteCounter = 0;
+        let isDragging = false;
+        let dragElement = null;
+        let offsetX = 0, offsetY = 0;
+        let currentTool = 'select';
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
+        let canvasScale = 1;
+
+        // Canvas context
+        const ctx = drawingCanvas.getContext('2d');
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#FF6B6B';
+
+        // Event Listeners
+        createWallBtn.addEventListener('click', () => {
+            createModal.style.display = 'flex';
+        });
+
+        joinWallBtn.addEventListener('click', () => {
+            joinModal.style.display = 'flex';
+        });
+
+        createWallConfirm.addEventListener('click', createWall);
+        joinWallConfirm.addEventListener('click', joinWall);
+        shareWallBtn.addEventListener('click', shareWall);
+
+        // Tool selection
+        selectTool.addEventListener('click', () => setActiveTool('select'));
+        penTool.addEventListener('click', () => setActiveTool('pen'));
+        stickyTool.addEventListener('click', () => setActiveTool('sticky'));
+        eraserTool.addEventListener('click', () => setActiveTool('eraser'));
+        clearTool.addEventListener('click', clearCanvas);
+
+        // Zoom controls
+        zoomInBtn.addEventListener('click', zoomIn);
+        zoomOutBtn.addEventListener('click', zoomOut);
+        resetZoomBtn.addEventListener('click', resetZoom);
+
+        // Close modals when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target === createModal) {
+                createModal.style.display = 'none';
+            }
+            if (e.target === joinModal) {
+                joinModal.style.display = 'none';
+            }
+        });
+
+        // Canvas drawing events
+        drawingCanvas.addEventListener('mousedown', startDrawing);
+        drawingCanvas.addEventListener('mousemove', draw);
+        drawingCanvas.addEventListener('mouseup', stopDrawing);
+        drawingCanvas.addEventListener('mouseout', stopDrawing);
+
+        // Functions
+        function setActiveTool(tool) {
+            currentTool = tool;
+            
+            // Update active button
+            [selectTool, penTool, stickyTool, eraserTool].forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            if (tool === 'select') selectTool.classList.add('active');
+            if (tool === 'pen') penTool.classList.add('active');
+            if (tool === 'sticky') {
+                stickyTool.classList.add('active');
+                addNewNote();
+            }
+            if (tool === 'eraser') eraserTool.classList.add('active');
+            
+            // Update cursor
+            if (tool === 'pen' || tool === 'eraser') {
+                drawingCanvas.style.cursor = 'crosshair';
+            } else {
+                drawingCanvas.style.cursor = 'default';
+            }
+        }
+
+        function createWall() {
+            const wallName = document.getElementById('wallName').value;
+            const userName = document.getElementById('userName').value;
+            
+            if (!wallName || !userName) {
+                alert('Please enter both a wall name and your name');
+                return;
+            }
+            
+            currentWallId = generateWallCode();
+            currentUserName = userName;
+            
+            document.querySelector('h1').textContent = wallName;
+            
+            createModal.style.display = 'none';
+            
+            // Clear form fields
+            document.getElementById('wallName').value = '';
+            document.getElementById('userName').value = '';
+            
+            // Load any existing notes for this wall
+            loadNotes();
+        }
+
+        function joinWall() {
+            const wallCode = document.getElementById('wallCode').value;
+            const userName = document.getElementById('joinUserName').value;
+            
+            if (!wallCode || !userName) {
+                alert('Please enter both a wall code and your name');
+                return;
+            }
+            
+            currentWallId = wallCode.toUpperCase();
+            currentUserName = userName;
+            
+            document.querySelector('h1').textContent = `Kindness Wall ${currentWallId}`;
+            
+            joinModal.style.display = 'none';
+            
+            // Clear form fields
+            document.getElementById('wallCode').value = '';
+            document.getElementById('joinUserName').value = '';
+            
+            // Load notes for this wall
+            loadNotes();
+        }
+
+        function generateWallCode() {
+            return 'KW-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+        }
+
+        function addNewNote() {
+            noteCounter++;
+            const noteId = `note-${noteCounter}`;
+            
+            // Create a new note element
+            const note = document.createElement('div');
+            note.className = 'sticky-note note-pink';
+            note.id = noteId;
+            note.style.left = '200px';
+            note.style.top = '200px';
+            
+            // Note content
+            note.innerHTML = `
+                <div class="note-header">
+                    <div class="color-picker">
+                        <div class="color-option note-red" data-color="note-red"></div>
+                        <div class="color-option note-blue" data-color="note-blue"></div>
+                        <div class="color-option note-purple" data-color="note-purple"></div>
+                        <div class="color-option note-lime" data-color="note-lime"></div>
+                        <div class="color-option note-pink active" data-color="note-pink"></div>
+                    </div>
+                    <div class="note-actions">
+                        <button class="note-action delete-note">✕</button>
+                    </div>
+                </div>
+                <div class="note-content" contenteditable="true">Share something kind...</div>
+                <div class="note-footer">
+                    <span class="note-author">${currentUserName}</span>
+                    <span class="note-time">${getCurrentTime()}</span>
+                </div>
+            `;
+            
+            wallContent.appendChild(note);
+            
+            // Add event listeners for the new note
+            const deleteBtn = note.querySelector('.delete-note');
+            deleteBtn.addEventListener('click', () => deleteNote(noteId));
+            
+            const colorOptions = note.querySelectorAll('.color-option');
+            colorOptions.forEach(option => {
+                option.addEventListener('click', (e) => {
+                    // Remove active class from all options
+                    colorOptions.forEach(opt => opt.classList.remove('active'));
+                    // Add active class to clicked option
+                    e.target.classList.add('active');
+                    // Change note color
+                    note.className = `sticky-note ${e.target.dataset.color}`;
+                });
+            });
+            
+            // Make the note draggable
+            makeDraggable(note);
+            
+            // Save the note
+            saveNote({
+                id: noteId,
+                content: 'Share something kind...',
+                color: 'note-pink',
+                author: currentUserName,
+                time: getCurrentTime(),
+                position: { x: 200, y: 200 }
+            });
+            
+            // Switch back to select tool after adding note
+            setActiveTool('select');
+        }
+
+        function makeDraggable(element) {
+            element.addEventListener('mousedown', startDrag);
+            
+            function startDrag(e) {
+                if (currentTool !== 'select') return;
+                if (e.target.classList.contains('color-option') || 
+                    e.target.classList.contains('note-action') || 
+                    e.target.classList.contains('note-content')) {
+                    return;
+                }
+                
+                isDragging = true;
+                dragElement = element;
+                
+                // Calculate offset
+                const rect = element.getBoundingClientRect();
+                offsetX = e.clientX - rect.left;
+                offsetY = e.clientY - rect.top;
+                
+                document.addEventListener('mousemove', onDrag);
+                document.addEventListener('mouseup', stopDrag);
+                
+                e.preventDefault();
+            }
+            
+            function onDrag(e) {
+                if (!isDragging) return;
+                
+                // Calculate new position
+                const x = e.clientX - offsetX - wallContent.getBoundingClientRect().left;
+                const y = e.clientY - offsetY - wallContent.getBoundingClientRect().top;
+                
+                // Apply new position
+                dragElement.style.left = `${x}px`;
+                dragElement.style.top = `${y}px`;
+            }
+            
+            function stopDrag() {
+                isDragging = false;
+                document.removeEventListener('mousemove', onDrag);
+                document.removeEventListener('mouseup', stopDrag);
+                
+                // Save the new position
+                if (dragElement) {
+                    updateNotePosition(
+                        dragElement.id, 
+                        parseInt(dragElement.style.left), 
+                        parseInt(dragElement.style.top)
+                    );
+                }
+            }
+        }
+
+        function deleteNote(noteId) {
+            const note = document.getElementById(noteId);
+            if (note) {
+                note.remove();
+                removeNote(noteId);
+            }
+        }
+
+        function shareWall() {
+            if (!currentWallId) {
+                alert('Please create or join a wall first');
+                return;
+            }
+            
+            const shareText = `Join my Kindness Wall! Use code: ${currentWallId}`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Kindness Wall',
+                    text: shareText,
+                    url: window.location.href
+                });
+            } else {
+                navigator.clipboard.writeText(shareText).then(() => {
+                    alert('Wall code copied to clipboard!');
+                });
+            }
+        }
+
+        function getCurrentTime() {
+            const now = new Date();
+            return `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+        }
+
+        // Drawing functions
+        function startDrawing(e) {
+            if (currentTool !== 'pen' && currentTool !== 'eraser') return;
+            
+            isDrawing = true;
+            const rect = drawingCanvas.getBoundingClientRect();
+            lastX = (e.clientX - rect.left) / canvasScale;
+            lastY = (e.clientY - rect.top) / canvasScale;
+            
+            if (currentTool === 'eraser') {
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 20;
+            } else {
+                ctx.strokeStyle = '#FF6B6B';
+                ctx.lineWidth = 3;
+            }
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            
+            const rect = drawingCanvas.getBoundingClientRect();
+            const currentX = (e.clientX - rect.left) / canvasScale;
+            const currentY = (e.clientY - rect.top) / canvasScale;
+            
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+            ctx.lineTo(currentX, currentY);
+            ctx.stroke();
+            
+            lastX = currentX;
+            lastY = currentY;
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+        }
+
+        function clearCanvas() {
+            ctx.clearRect(0, 0, drawingCanvas.width, drawingCanvas.height);
+        }
+
+        // Zoom functions
+        function zoomIn() {
+            canvasScale += 0.1;
+            updateCanvasScale();
+        }
+
+        function zoomOut() {
+            if (canvasScale > 0.2) {
+                canvasScale -= 0.1;
+                updateCanvasScale();
+            }
+        }
+
+        function resetZoom() {
+            canvasScale = 1;
+            updateCanvasScale();
+        }
+
+        function updateCanvasScale() {
+            wallContent.style.transform = `scale(${canvasScale})`;
+            wallContent.style.transformOrigin = '0 0';
+        }
+
+        // These functions would interact with a backend in a real application
+        function loadNotes() {
+            if (currentWallId) {
+                setTimeout(() => {
+                    addSampleNotes();
+                }, 500);
+            }
+        }
+
+        function saveNote(noteData) {
+            notes.push(noteData);
+        }
+
+        function updateNotePosition(noteId, x, y) {
+            const noteIndex = notes.findIndex(note => note.id === noteId);
+            if (noteIndex !== -1) {
+                notes[noteIndex].position = { x, y };
+            }
+        }
+
+        function removeNote(noteId) {
+            notes = notes.filter(note => note.id !== noteId);
+        }
+
+        function addSampleNotes() {
+            const sampleNotes = [
+                {
+                    content: "You're doing an amazing job! Keep shining ✨",
+                    color: "note-pink",
+                    author: "Kindness Bot",
+                    time: "10:30",
+                    x: 100,
+                    y: 100
+                },
+                {
+                    content: "Remember to take breaks and be kind to yourself today 💖",
+                    color: "note-blue",
+                    author: "Wellness Warrior",
+                    time: "11:15",
+                    x: 350,
+                    y: 150
+                },
+                {
+                    content: "Your positive energy is contagious! Thanks for spreading joy 🌈",
+                    color: "note-lime",
+                    author: "Sunshine Friend",
+                    time: "09:45",
+                    x: 200,
+                    y: 300
+                }
+            ];
+
+            sampleNotes.forEach((sample, index) => {
+                noteCounter++;
+                const noteId = `sample-note-${index}`;
+                
+                const note = document.createElement('div');
+                note.className = `sticky-note ${sample.color}`;
+                note.id = noteId;
+                note.style.left = `${sample.x}px`;
+                note.style.top = `${sample.y}px`;
+                
+                note.innerHTML = `
+                    <div class="note-header">
+                        <div class="color-picker">
+                            <div class="color-option note-red" data-color="note-red"></div>
+                            <div class="color-option note-blue" data-color="note-blue"></div>
+                            <div class="color-option note-purple" data-color="note-purple"></div>
+                            <div class="color-option note-lime" data-color="note-lime"></div>
+                            <div class="color-option note-pink" data-color="note-pink"></div>
+                        </div>
+                        <div class="note-actions">
+                            <button class="note-action delete-note">✕</button>
+                        </div>
+                    </div>
+                    <div class="note-content" contenteditable="true">${sample.content}</div>
+                    <div class="note-footer">
+                        <span class="note-author">${sample.author}</span>
+                        <span class="note-time">${sample.time}</span>
+                    </div>
+                `;
+                
+                wallContent.appendChild(note);
+                
+                // Set the active color option
+                const activeColor = note.querySelector(`.color-option.${sample.color}`);
+                if (activeColor) {
+                    activeColor.classList.add('active');
+                }
+                
+                // Add event listeners
+                const deleteBtn = note.querySelector('.delete-note');
+                deleteBtn.addEventListener('click', () => deleteNote(noteId));
+                
+                const colorOptions = note.querySelectorAll('.color-option');
+                colorOptions.forEach(option => {
+                    option.addEventListener('click', (e) => {
+                        colorOptions.forEach(opt => opt.classList.remove('active'));
+                        e.target.classList.add('active');
+                        note.className = `sticky-note ${e.target.dataset.color}`;
+                    });
+                });
+                
+                makeDraggable(note);
+                
+                // Save to our local storage
+                saveNote({
+                    id: noteId,
+                    content: sample.content,
+                    color: sample.color,
+                    author: sample.author,
+                    time: sample.time,
+                    position: { 
+                        x: sample.x, 
+                        y: sample.y 
+                    }
+                });
+            });
+        }
+
+        // Initialize
+        setActiveTool('select');
+    </script>
+</body>
+</html>
